@@ -1,0 +1,91 @@
+name: Build
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-linux:
+    name: Unit tests (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: swift-actions/setup-swift@v2
+        with:
+          swift-version: "6.0.3"
+      - name: Test LumaCore
+        run: swift test --package-path Packages/LumaCore
+
+  build-ipa:
+    name: Unsigned iOS IPA
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unit tests
+        run: swift test --package-path Packages/LumaCore
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Xcode version
+        run: xcodebuild -version
+
+      - name: Generate the Xcode project
+        run: xcodegen generate
+
+      - name: Build iphoneos Release without code signing
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project Luma3DViewer.xcodeproj \
+            -scheme Luma3DViewer \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$GITHUB_WORKSPACE/build/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            -skipMacroValidation \
+            -skipPackagePluginValidation \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          set -euo pipefail
+          APP=$(find build/DerivedData/Build/Products/Release-iphoneos -name 'Luma3DViewer.app' -type d | head -n 1)
+          test -n "$APP"
+          test -e "$APP/Luma3DViewer"
+          rm -rf dist
+          mkdir -p dist/Payload
+          cp -R "$APP" dist/Payload/
+          (cd dist && zip -qry Luma3DViewer-unsigned.ipa Payload)
+          unzip -l dist/Luma3DViewer-unsigned.ipa | head -n 20
+          ls -lh dist/Luma3DViewer-unsigned.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Luma3DViewer-unsigned-ipa
+          path: dist/Luma3DViewer-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Attach IPA to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/Luma3DViewer-unsigned.ipa
+          generate_release_notes: true
+          fail_on_unmatched_files: true

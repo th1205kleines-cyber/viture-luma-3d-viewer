@@ -1,0 +1,12 @@
+.DS_Store
+build/
+DerivedData/
+dist/
+*.ipa
+.swiftpm/
+**/.build/
+xcuserdata/
+*.xcuserstate
+*.xcodeproj/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+Packages/LumaCore/.build/

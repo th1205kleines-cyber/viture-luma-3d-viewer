@@ -1,0 +1,88 @@
+Luma 立体ビューアを GitHub に上げる（Windows）
+
+空のリポジトリはもうあります。
+https://github.com/th1205kleines-cyber/viture-luma-3d-viewer
+
+ここは公開（Public）のままにしてください。非公開にすると、Mac 用の自動ビルドが無料枠を 10 倍使います。
+
+このファイルが入っている zip を展開したあと、次の順で進めてください。
+ブラウザの「Upload files」では上げないでください。フォルダ構成が崩れ、名前が .github のフォルダはファイル選択に出ず、IPA を作るワークフローが落ちます。
+
+
+1. GitHub Desktop を入れる
+
+https://desktop.github.com/
+インストールして、GitHub にサインインします。アカウントは th1205kleines-cyber です。
+
+
+2. 空のリポジトリを自分の PC にコピーする
+
+GitHub Desktop のメニュー
+  File → Clone repository…
+上のタブで GitHub.com を選び、
+  th1205kleines-cyber/viture-luma-3d-viewer
+を選んで Clone します。
+
+中身は空で正常です。
+メニュー Repository → Show in Explorer で、そのフォルダを開いておきます。
+
+
+3. 隠しフォルダが見えるようにする
+
+エクスプローラーの「表示」→「表示」→「隠しファイル」にチェックを入れます。
+（英語版 Windows は View → Show → Hidden items）
+
+zip を展開したフォルダに、次のファイルがあることを目で確認します。
+
+  .github\workflows\build.yml
+
+.github が見えないままコピーすると、自動ビルドは始まりません。
+
+
+4. 中身をクローンしたフォルダへコピーする
+
+zip を展開したフォルダの中身を全部選び、手順 2 の空フォルダに貼り付けます。
+次の両方が、貼り付け先にあることを確認します。
+
+  .github\workflows\build.yml
+  project.yml
+  README.md
+  App フォルダ
+  Packages フォルダ
+
+viture-luma-3d-viewer-source.zip 自体は貼り付けなくてよいです。
+
+
+5. 送る
+
+GitHub Desktop に戻ると、変更一覧が出ます。
+左下の Summary に
+
+  Add viewer
+
+と書いて、Commit to main を押します。
+そのあと Push origin を押します。
+
+ブラウザで次を開きます。
+
+  https://github.com/th1205kleines-cyber/viture-luma-3d-viewer/actions
+
+黄色のボタン「I understand my workflows, go ahead and enable them」が出たら押します。
+Build が緑になったら、画面下の Artifacts から
+
+  Luma3DViewer-unsigned-ipa
+
+をダウンロードします。
+その zip を一度だけ展開し、中の Luma3DViewer-unsigned.ipa を Sideloadly に渡します。
+.ipa 自体は展開しないでください。
+
+
+うまくいかないとき
+
+- Push でログインを求められたら、th1205kleines-cyber でサインインする。
+- .github が GitHub のサイトのファイル一覧に無いときは、隠しファイルを表示してコピーし直す。
+- サイト上でファイルを1つ作るしかないときは、Add file → Create new file のファイル名欄に、次をスラッシュごと入力する。
+
+  .github/workflows/build.yml
+
+  名前の欄に .github/ と打つと、隠しフォルダとして保存されます。中身は手元の build.yml を貼ります。ほかのファイルも、ファイル名欄に App/Info.plist のようにフォルダ名つきで1つずつ作ります。ファイル数が多いので、GitHub Desktop の方が確実です。
