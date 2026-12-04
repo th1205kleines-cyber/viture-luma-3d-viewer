@@ -17,11 +17,9 @@ jobs:
   test-linux:
     name: Unit tests (Linux)
     runs-on: ubuntu-latest
+    container: swift:6.0.3-jammy
     steps:
       - uses: actions/checkout@v4
-      - uses: swift-actions/setup-swift@v2
-        with:
-          swift-version: "6.0.3"
       - name: Test LumaCore
         run: swift test --package-path Packages/LumaCore
 
