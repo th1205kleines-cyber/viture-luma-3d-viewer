@@ -24,8 +24,12 @@ jobs:
         run: swift test --package-path Packages/LumaCore
 
   build-ipa:
-    name: Unsigned iOS IPA
-    runs-on: macos-15
+    name: Unsigned iOS IPA (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel, macos-14]
     steps:
       - uses: actions/checkout@v4
 
@@ -75,7 +79,7 @@ jobs:
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Luma3DViewer-unsigned-ipa
+          name: Luma3DViewer-unsigned-ipa-${{ matrix.os }}
           path: dist/Luma3DViewer-unsigned.ipa
           if-no-files-found: error
           retention-days: 14
