@@ -26,8 +26,8 @@ struct StereoStage: View {
         ZStack(alignment: .topLeading) {
             Color.black
             if size.width > 2, size.height > 2 {
-                EyePane(frame: frame.left, player: player, showsCursor: showsCursor)
-                EyePane(frame: frame.right, player: player, showsCursor: showsCursor)
+                EyePane(player: player, frame: frame.left, showsCursor: showsCursor)
+                EyePane(player: player, frame: frame.right, showsCursor: showsCursor)
                     .offset(x: frame.right.viewport.x)
             }
         }
@@ -53,7 +53,7 @@ private struct EyePane: View {
             Color.black.opacity(1 - model.preferences.brightness)
                 .allowsHitTesting(false)
             if model.chromeVisible {
-                ChromeOverlay(eyeSize: eyeSize, player: player)
+                ChromeOverlay(player: player, eyeSize: eyeSize)
             }
             if model.menuVisible {
                 MenuOverlay(eyeSize: eyeSize)

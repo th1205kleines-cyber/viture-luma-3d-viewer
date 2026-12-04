@@ -99,8 +99,8 @@ enum SpatialConverter {
         guard let first = videoOutput.copyNextSampleBuffer() else {
             throw SpatialError.notSpatial
         }
-        guard let eyes = eyes(from: first) else { throw SpatialError.notSpatial }
-        let fitted = fit(left: eyes.left, right: eyes.right)
+        guard let firstPair = Self.eyes(from: first) else { throw SpatialError.notSpatial }
+        let fitted = fit(left: firstPair.left, right: firstPair.right)
         let writer = try AVAssetWriter(outputURL: destination, fileType: .mp4)
         let videoInput = AVAssetWriterInput(mediaType: .video, outputSettings: [
             AVVideoCodecKey: AVVideoCodecType.h264,
@@ -178,11 +178,11 @@ enum SpatialConverter {
             try await Task.sleep(nanoseconds: 2_000_000)
         }
 
-        if let firstEyes = eyes(from: first) {
+        if let firstEyes = Self.eyes(from: first) {
             try await append(sample: first, left: firstEyes.left, right: firstEyes.right)
         }
         while let sample = videoOutput.copyNextSampleBuffer() {
-            guard let pair = eyes(from: sample) else { continue }
+            guard let pair = Self.eyes(from: sample) else { continue }
             try await append(sample: sample, left: pair.left, right: pair.right)
         }
         guard appended > 0 else { throw SpatialError.notSpatial }

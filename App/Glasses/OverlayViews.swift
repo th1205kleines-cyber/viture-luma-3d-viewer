@@ -138,6 +138,7 @@ struct MenuOverlay: View {
         .frame(width: eyeSize.width, height: eyeSize.height)
     }
 
+    @ViewBuilder
     private func row(_ spec: ControlSpec) -> some View {
         let hovered = spec.rect.contains(model.cursor.point)
         HStack(spacing: 8) {

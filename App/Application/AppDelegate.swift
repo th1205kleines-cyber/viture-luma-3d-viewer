@@ -16,7 +16,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         options: UIScene.ConnectionOptions
     ) -> UISceneConfiguration {
         let role = connectingSceneSession.role
-        if role == .externalDisplayNonInteractive || role == .externalDisplay {
+        if role == .windowExternalDisplayNonInteractive {
             let configuration = UISceneConfiguration(name: "External Configuration", sessionRole: role)
             configuration.delegateClass = ExternalDisplaySceneDelegate.self
             return configuration
