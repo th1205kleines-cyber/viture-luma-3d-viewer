@@ -77,6 +77,8 @@ jobs:
           ls -lh dist/Luma3DViewer-unsigned.ipa
 
       - name: Upload IPA artifact
+        # 成果物の保存容量が上限でも、リリースの公開は止めない
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: Luma3DViewer-unsigned-ipa-${{ matrix.os }}
@@ -91,3 +93,16 @@ jobs:
           files: dist/Luma3DViewer-unsigned.ipa
           generate_release_notes: true
           fail_on_unmatched_files: true
+
+      - name: Publish GitHub Release (branch builds)
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="v1.0.${{ github.run_number }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/Luma3DViewer-unsigned.ipa --clobber
+          else
+            gh release create "$TAG" dist/Luma3DViewer-unsigned.ipa               --target "${{ github.sha }}"               --title "Luma3DViewer 1.0.0 (build ${{ github.run_number }})"               --notes "未署名のipaです。Sideloadly などで自分の Apple ID で署名してインストールしてください。commit: ${{ github.sha }}"               --latest
+          fi
